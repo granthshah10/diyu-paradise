@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diyu's Paradise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700;900&family=Gloria+Hallelujah&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background-color: #ffe4e6; 
+            overflow-x: hidden; 
+            transition: background-color 1s ease-in-out;
+            cursor: default;
+        }
+        h1, h2, .fancy-font { font-family: 'Great Vibes', cursive; }
+        .handwritten { font-family: 'Gloria Hallelujah', cursive; line-height: 2.2rem; }
+        .terminal-text { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- CONTINUOUS FALLING ROSE PETALS --- */
+        .petal {
+            position: fixed;
+            top: -10vh;
+            background: linear-gradient(135deg, #fbcfe8, #f43f5e);
+            border-radius: 10% 50% 50% 50%;
+            opacity: 0.5;
+            z-index: 1; 
+            pointer-events: none;
+            animation: fall linear forwards, sway 2s ease-in-out infinite alternate;
+        }
+        @keyframes fall { to { top: 110vh; } }
+        @keyframes sway {
+            from { transform: translateX(-20px) rotate(0deg); }
+            to { transform: translateX(20px) rotate(45deg); }
+        }
+
+        /* --- HEART SHOWER EFFECT --- */
+        @keyframes fallingHearts {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(0.8); opacity: 0; }
+        }
+
+        /* --- HEART CURSOR TRAIL --- */
+        .heart-trail {
+            position: fixed; 
+            pointer-events: none; 
+            animation: floatUp 1.2s ease-out forwards; 
+            z-index: 9999999;
+            filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.8));
+        }
+        @keyframes floatUp { 
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(0.3); opacity: 0; }
+        }
+
+        /* --- 3D GLASS HEART KEYBOARD --- */
+        .cute-key {
+            width: 75px; 
+            height: 70px;
+            clip-path: path('M37.5,70 C37.5,70 0,45.5 0,22.75 C0,10.185 10.185,0 22.75,0 C30.0475,0 35.84,4.2 37.5,9.1 C39.16,4.2 44.9525,0 52.25,0 C64.815,0 75,10.185 75,22.75 C75,45.5 37.5,70 37.5,70 Z');
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,228,230,0.85));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            color: #e11d48; 
+            font-size: 1.8rem; font-weight: 900; cursor: pointer;
+            box-shadow: 0 10px 15px rgba(244, 63, 94, 0.3), inset 0 -5px 10px rgba(255, 192, 203, 0.6);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-top: 5px; 
+            border: none;
+            position: relative;
+        }
+        .heart-btn-wrapper {
+            filter: drop-shadow(0 4px 6px rgba(244, 63, 94, 0.2));
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .heart-btn-wrapper:hover {
+            transform: translateY(-3px) scale(1.05);
+            filter: drop-shadow(0 8px 12px rgba(244, 63, 94, 0.3));
+        }
+        .heart-btn-wrapper:active {
+            transform: translateY(4px) scale(0.92);
+            filter: drop-shadow(0 2px 3px rgba(244, 63, 94, 0.1));
+        }
+        .cute-key:active { 
+            background: linear-gradient(135deg, rgba(255,228,230,0.95), rgba(255,255,255,0.85));
+        }
+
+        /* --- STARRY BACKGROUND --- */
+        .stars {
+            background-image: radial-gradient(white 1px, transparent 1px), radial-gradient(white 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle { from { opacity: 0.3; } to { opacity: 0.7; } }
+
+        /* --- SECTIONS --- */
+        .section { display: none; min-height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.8s; }
+        .active-section { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .chat-bubble { max-width: 80%; padding: 10px 15px; border-radius: 20px; margin-bottom: 10px; font-size: 0.9rem; z-index: 10;}
+        .chat-left { background: white; align-self: flex-start; border-bottom-left-radius: 5px; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .chat-right { background: #fbcfe8; align-self: flex-end; border-bottom-right-radius: 5px; color: #831843; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* --- 3D FLIP CARD EFFECT --- */
+        .perspective-1000 { perspective: 1000px; -webkit-perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
+        .is-flipped { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
+
+        /* --- AIRMAIL BORDER --- */
+        .airmail-border { background: repeating-linear-gradient(-45deg, #f87171 0px, #f87171 15px, white 15px, white 30px, #60a5fa 30px, #60a5fa 45px, white 45px, white 60px); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal-message { animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        @keyframes float-stamp { 0%, 100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(-3px) rotate(8deg); } }
+        .animate-float-stamp { animation: float-stamp 3s ease-in-out infinite; }
+
+        /* --- SCRATCH CARD EFFECT --- */
+        #scratch-wrapper {
+            position: relative; width: 288px; height: 288px; border-radius: 1.5rem; overflow: hidden;
+            border: 4px solid #ec4899; box-shadow: 0 0 40px rgba(236, 72, 153, 0.6);
+        }
+        #scratch-pad { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 20; cursor: pointer; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-pink-200">
+
+    <audio id="magic-sound" src="https://cdn.pixabay.com/audio/2021/08/04/audio_0625c1539c.mp3" preload="auto"></audio>
+    <audio id="flip-sound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_780b62e9dd.mp3" preload="auto"></audio>
+    <audio id="yay-sound" src="https://cdn.pixabay.com/audio/2021/08/04/audio_bb630cc098.mp3" preload="auto"></audio>
+    <audio id="pop-sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg" preload="auto"></audio>
+
+    <div id="loading-screen" class="fixed inset-0 bg-[#ffe4e6] z-[999999] flex flex-col items-center justify-center transition-opacity duration-1000">
+        <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(#f472b6 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="w-full max-w-sm px-8 relative z-10">
+            <div class="text-6xl mb-8 text-center animate-bounce">🧸</div>
+            
+            <div id="loading-text-1" class="text-rose-500 font-bold terminal-text text-sm mb-3 opacity-0 transition-opacity duration-500 flex items-center gap-2">
+                <span class="animate-spin text-xs">⏳</span> Booting up Diyu's Paradise...
+            </div>
+            
+            <div id="loading-text-2" class="text-rose-500 font-bold terminal-text text-sm mb-3 opacity-0 transition-opacity duration-500 flex items-center gap-2">
+                <span class="animate-pulse">💋</span> Loading kisses... 100%
+            </div>
+            
+            <div id="loading-text-3" class="text-rose-500 font-bold terminal-text text-sm mb-3 opacity-0 transition-opacity duration-500 flex items-center gap-2">
+                <span class="animate-pulse">🔐</span> Securing Granth's heart... Locked
+            </div>
+            
+            <div class="w-full h-2 bg-pink-200 rounded-full mt-8 overflow-hidden border border-pink-300 shadow-inner">
+                <div id="loading-bar" class="h-full bg-gradient-to-r from-rose-400 to-rose-600 w-0 transition-all duration-[2500ms] ease-out"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 20px; z-index: 10000; text-align: center; border: 4px solid #f9a8d4; width: 80%; max-width: 300px;">
+        <div class="text-4xl mb-2">🙈</div>
+        <h3 class="text-xl font-bold text-rose-600 mb-1">Opps!</h3>
+        <p class="text-gray-600 font-bold">Tane password bhi nai khabar? 🤨</p>
+        <button onclick="closeAlert()" class="mt-4 bg-rose-400 text-white px-6 py-2 rounded-full font-bold shadow hover:bg-rose-500 transition">Sorry 🥺</button>
+    </div>
+    <div id="overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm hidden z-50" onclick="closeAlert()"></div>
+
+    <div id="fact-popup-overlay" class="fixed inset-0 bg-pink-900/40 backdrop-blur-sm hidden z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div id="fact-popup-card" class="bg-white border-4 border-pink-300 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl transform scale-75 transition-transform duration-300 relative text-center">
+            <button onclick="closeFactPopup()" class="absolute top-4 right-4 text-pink-200 hover:text-rose-500 text-2xl font-black transition">✖</button>
+            <div id="fact-icon" class="text-6xl mb-2 animate-bounce mt-2">🌹</div>
+            <h2 id="fact-title" class="text-4xl text-rose-500 mb-4 fancy-font">Rose Day</h2>
+            <div class="bg-pink-50 p-5 rounded-2xl border border-pink-100 shadow-inner">
+                <p id="fact-text" class="text-gray-700 font-medium leading-relaxed"></p>
+            </div>
+            <button onclick="closeFactPopup()" class="mt-6 bg-gradient-to-r from-rose-400 to-pink-500 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 transition transform">Aww 🥺</button>
+        </div>
+    </div>
+
+    <div id="section-lock" class="section active-section flex flex-col items-center justify-center min-h-screen" style="background: radial-gradient(circle, #fff0f3 0%, #ffc2d1 100%);">
+        <div class="absolute top-10 left-10 w-32 h-32 bg-white/20 rounded-full blur-2xl"></div>
+        <div class="absolute bottom-10 right-10 w-40 h-40 bg-pink-300/20 rounded-full blur-2xl"></div>
+        <div class="p-6 max-w-xs w-full text-center relative z-10">
+            <div class="text-5xl mb-2 mt-2 animate-bounce">🎀</div>
+            <h1 class="text-5xl text-rose-600 mb-2 fancy-font drop-shadow-sm">Diyu's Paradise</h1>
+            <div class="inline-block bg-white/70 text-rose-400 text-xs font-bold px-3 py-1 rounded-full mb-6 border border-rose-200">Hint: 4 Digits 🤫</div>
+            <div id="passcode-display" class="bg-white/50 backdrop-blur-sm border-2 border-white/80 text-3xl tracking-[0.5em] text-center py-3 rounded-full text-rose-500 mb-8 h-14 flex items-center justify-center shadow-inner"></div>
+            
+            <div class="grid grid-cols-3 gap-y-5 gap-x-5 mb-2 justify-items-center">
+                <div class="heart-btn-wrapper"><button onclick="addDigit(1); keyBurst(event)" class="cute-key">1</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(2); keyBurst(event)" class="cute-key">2</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(3); keyBurst(event)" class="cute-key">3</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(4); keyBurst(event)" class="cute-key">4</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(5); keyBurst(event)" class="cute-key">5</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(6); keyBurst(event)" class="cute-key">6</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(7); keyBurst(event)" class="cute-key">7</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(8); keyBurst(event)" class="cute-key">8</button></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(9); keyBurst(event)" class="cute-key">9</button></div>
+                <div class="w-16"></div>
+                <div class="heart-btn-wrapper"><button onclick="addDigit(0); keyBurst(event)" class="cute-key">0</button></div>
+                <div class="heart-btn-wrapper"><button onclick="clearDigits(); keyBurst(event)" class="cute-key"><span class="text-2xl mt-[-5px]">✖</span></button></div>
+            </div>
+            
+            <button onclick="checkPasscode()" class="w-full mt-8 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-bold py-4 rounded-full shadow-[0_10px_20px_rgba(244,63,94,0.3)] border-2 border-white hover:scale-105 transition transform text-lg tracking-widest">UNLOCK 💖</button>
+        </div>
+    </div>
+
+    <div id="section-dashboard" class="section hidden relative overflow-hidden text-center min-h-screen flex flex-col items-center justify-center">
+        <div class="stars absolute inset-0 opacity-40 pointer-events-none"></div>
+        <div class="absolute top-10 right-10 w-24 h-24 bg-purple-200 rounded-full blur-[60px] opacity-20 animate-pulse"></div>
+
+        <div class="z-10 relative px-4 text-white">
+            <img src="my-image.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/9373/9373302.png'" class="w-48 h-48 object-cover mx-auto mb-6 rounded-3xl border-4 border-white drop-shadow-[0_0_20px_rgba(255,255,255,0.4)] transform hover:scale-105 transition-transform duration-300">
+            <div class="text-pink-300 text-2xl mb-1 fancy-font animate-pulse">✨ Happy Valentine's Day ✨</div>
+            <h1 class="text-7xl text-white mb-2 fancy-font drop-shadow-[0_0_10px_rgba(236,72,153,0.8)]">Diyu</h1>
+            <p class="text-gray-300 mb-6 text-lg font-bold">"My heart beats only for you."</p>
+
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 shadow-[0_0_20px_rgba(236,72,153,0.3)] mb-8 max-w-sm mx-auto">
+                <p class="text-xs font-black uppercase tracking-widest mb-4 text-pink-300">Falling in love for</p>
+                <div class="grid grid-cols-4 gap-2 font-mono text-white">
+                    <div><span id="days" class="text-2xl font-bold block">00</span><span class="text-[9px] text-pink-200">DAYS</span></div>
+                    <div><span id="hours" class="text-2xl font-bold block">00</span><span class="text-[9px] text-pink-200">HRS</span></div>
+                    <div><span id="minutes" class="text-2xl font-bold block">00</span><span class="text-[9px] text-pink-200">MINS</span></div>
+                    <div><span id="seconds" class="text-2xl font-bold block text-pink-400">00</span><span class="text-[9px] text-pink-200">SECS</span></div>
+                </div>
+            </div>
+
+            <button onclick="nextSection('section-letter')" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-10 py-4 rounded-full font-bold shadow-[0_0_20px_rgba(236,72,153,0.6)] hover:scale-105 transition transform text-lg flex items-center gap-2 mx-auto border-2 border-pink-400/50">
+                <span>🧸</span> Read My Heart <span>💌</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="section-letter" class="section hidden relative overflow-hidden min-h-screen flex flex-col items-center justify-center bg-rose-50">
+        <div id="envelope-closed" onclick="openEnvelope()" class="cursor-pointer relative z-20 group transform transition-transform hover:scale-105">
+            <div class="absolute inset-0 bg-rose-300 blur-2xl opacity-50 rounded-3xl animate-pulse"></div>
+            <div class="relative w-[340px] h-64 bg-gradient-to-br from-pink-100 to-rose-200 rounded-2xl shadow-[0_20px_50px_rgba(244,63,94,0.3)] overflow-hidden flex flex-col items-center border-4 border-white">
+                <div class="absolute top-0 left-0 w-0 h-0 border-l-[170px] border-l-transparent border-r-[170px] border-r-transparent border-t-[130px] border-t-pink-200 drop-shadow-md z-0"></div>
+                <div class="absolute top-[100px] w-16 h-16 bg-gradient-to-br from-rose-500 to-rose-600 rounded-full flex items-center justify-center shadow-lg border-2 border-rose-400 group-hover:scale-110 transition-transform duration-300 z-10"><span class="text-3xl text-white drop-shadow-md">💌</span></div>
+                <p class="absolute bottom-6 text-rose-600 font-bold tracking-widest text-xs bg-white/70 px-6 py-2 rounded-full backdrop-blur-sm shadow-sm animate-pulse">TAP TO OPEN</p>
+            </div>
+            <div class="absolute -top-6 -right-4 text-4xl animate-bounce">✨</div>
+            <div class="absolute -bottom-6 -left-4 text-4xl animate-bounce" style="animation-delay: 0.2s">🌸</div>
+        </div>
+
+        <div id="letter-content" class="hidden relative w-full max-w-md transform scale-0 transition-transform duration-700 m-4 z-20">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-pink-100 relative p-6 pt-10">
+                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: linear-gradient(#f472b6 1px, transparent 1px), linear-gradient(90deg, #f472b6 1px, transparent 1px); background-size: 20px 20px;"></div>
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-pink-300/40 rotate-[-2deg] backdrop-blur-md shadow-sm border border-white/50"></div>
+                <div class="absolute top-4 left-4 text-3xl animate-bounce">🎀</div>
+                <div class="absolute bottom-4 right-4 text-4xl animate-pulse">🧸</div>
+                <div class="absolute top-16 right-4 text-2xl rotate-[15deg]">🍓</div>
+
+                <div class="relative z-10 text-center flex flex-col items-center w-full">
+                    <h2 class="text-4xl text-rose-500 mb-2 fancy-font border-b-2 border-pink-200 pb-2 px-6 inline-block">To my sweetest Diyu 💖</h2>
+                    <div class="mt-4 text-left w-full handwritten text-gray-700 text-lg leading-[2.2rem] h-[60vh] overflow-y-auto no-scrollbar pr-2 pb-4">
+                        <p>Happy Valentine’s Day, my love! ✨</p>
+                        <p class="mt-2">Thank you for turning little moments into beautiful memories. I’m grateful for you today and always. I love you so much.</p>
+                        <div class="bg-pink-50 border-l-[6px] border-rose-400 p-4 my-6 rounded-r-2xl shadow-sm transform rotate-[-1deg]">
+                            <p class="font-bold text-rose-600 text-xl leading-relaxed">"Mari dhingli 😚❤️ bow badho prem mara side thiiii 🥹❤️"</p>
+                        </div>
+                        <div class="bg-gradient-to-r from-rose-100 to-pink-50 py-3 px-4 rounded-full border border-rose-200 shadow-inner my-6 transform rotate-[1deg]">
+                            <p class="text-rose-500 font-bold text-xl text-center">My dhinglu 🥹❤️ I love you so much. 💖</p>
+                        </div>
+                        <p class="text-right font-bold text-rose-500 pr-4 mt-8 text-2xl">Forever yours,<br>Granth 🐻</p>
+                    </div>
+                    <button onclick="nextSection('section-chat')" class="mt-6 bg-gradient-to-r from-rose-400 to-pink-500 text-white px-8 py-3 rounded-full font-bold shadow-[0_4px_15px_rgba(244,63,94,0.4)] hover:scale-105 transition transform flex items-center gap-2 text-sm uppercase tracking-widest">
+                        See Our Story <span class="text-xl">📖</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-chat" class="section hidden min-h-screen bg-pink-50 flex flex-col items-center pt-24">
+        <div class="w-full max-w-md bg-white rounded-t-3xl shadow-sm border-b border-pink-100 p-4 flex items-center gap-3 fixed top-0 z-50 mt-4 mx-4">
+            <div class="w-10 h-10 rounded-full bg-pink-400 flex items-center justify-center text-white font-bold shadow">D</div>
+            <div><h3 class="font-bold text-gray-800">Diyu ❤️</h3><p class="text-xs text-green-500 font-bold">Online</p></div>
+        </div>
+        
+        <div class="w-full max-w-md flex flex-col p-4 pt-4 pb-24 overflow-y-auto z-10 no-scrollbar">
+            <div class="text-center my-4"><span class="bg-white text-gray-500 text-[10px] px-3 py-1 rounded-full font-bold shadow-sm border border-pink-100">03 Jun 2022</span></div>
+            <div class="chat-bubble chat-left">Too savage!😂😂👏<div class="text-[9px] opacity-50 text-right mt-1">1:31 PM</div></div>
+            <div class="chat-bubble chat-right text-3xl pb-2">🌚<div class="text-[9px] opacity-50 text-right mt-1 text-sm">1:32 PM</div></div>
+            
+            <div class="text-center my-6"><span class="bg-pink-200 text-rose-700 text-[10px] px-4 py-1.5 rounded-full font-bold border border-pink-300 shadow-sm animate-pulse">25 Feb 2023 💍</span></div>
+            <div class="chat-bubble chat-right">Happy Wedding Day! 💍 Ready for our cute online shaadi, Mrs. Shah? 🥺💖<div class="text-[9px] opacity-50 text-right mt-1">07:00 AM</div></div>
+            <div class="chat-bubble chat-left">Hehe yesss! 🥰 Officially your virtual wifey! Can't wait for the real one someday! ✨<div class="text-[9px] opacity-50 text-right mt-1">07:05 AM</div></div>
+            
+            <div class="text-center my-6"><span class="bg-white text-gray-500 text-[10px] px-3 py-1 rounded-full font-bold shadow-sm border border-pink-100">14 Feb 2026</span></div>
+            <div class="chat-bubble chat-right">Happy Valentine's Day! I love you so much, mari dhingli! 🐻❤️ I can't wait for the day I can finally hold you in my arms.<div class="text-[9px] opacity-50 text-right mt-1">12:00 AM</div></div>
+            <div class="chat-bubble chat-left">I love you more! Forever and always. 😚❤️ It will happen soon! ✨<div class="text-[9px] opacity-50 text-right mt-1">12:01 AM</div></div>
+        </div>
+
+        <div class="fixed bottom-0 w-full max-w-md bg-white p-4 border-t border-pink-100 flex gap-2 z-50">
+            <div class="flex-1 bg-pink-50 rounded-full h-10 px-4 flex items-center text-pink-300 text-sm border border-pink-100">Type a message...</div>
+            <button onclick="nextSection('section-reasons')" class="w-10 h-10 bg-pink-400 rounded-full text-white flex items-center justify-center shadow-lg hover:scale-105 transition transform">➤</button>
+        </div>
+    </div>
+
+    <div id="section-reasons" class="section hidden min-h-screen bg-rose-50 relative overflow-hidden flex flex-col items-center justify-center">
+        <div class="absolute top-10 left-4 text-4xl opacity-20 rotate-[-15deg]">🌸</div>
+        <div class="absolute bottom-20 right-10 text-5xl opacity-20 rotate-[20deg]">🎀</div>
+        <div class="absolute top-1/3 right-4 text-3xl opacity-20">✨</div>
+
+        <h1 class="text-4xl text-rose-600 mb-2 fancy-font z-10">Why I Love You</h1>
+        <p class="text-sm text-rose-400 font-bold mb-6 z-10 animate-pulse">(Tap the note to turn the page ✨)</p>
+        
+        <div class="perspective-1000 w-full max-w-md mx-4 z-10 cursor-pointer" onclick="flipCard(this)">
+            <div class="flip-inner relative w-full transform-style-3d transition-transform duration-700 h-[450px]">
+                
+                <div class="flip-front absolute inset-0 bg-white/95 backdrop-blur-md p-8 rounded-3xl border-2 border-pink-200 text-center backface-hidden shadow-2xl flex flex-col justify-center">
+                    <div class="w-24 h-6 bg-pink-200/60 absolute -top-3 left-1/2 transform -translate-x-1/2 rotate-[-2deg] shadow-sm"></div>
+                    <p class="text-gray-700 italic mb-4 font-serif text-lg px-2">"Every single day, I find a new reason to fall for you all over again..."</p>
+                    <p class="text-gray-600 text-sm leading-relaxed px-4">
+                        You make me feel so special… even when you ulta lataka ke marti h mujhe 🙂😂. I know inside you love me a lot. You turn my ordinary days into something magical, even with the distance between us. I love your beautiful smile and your silly jokes — they make my whole day better.
+                    </p>
+                    <p class="text-rose-500 font-bold handwritten text-2xl mt-6">You are my biggest blessing. ❤️</p>
+                </div>
+
+                <div class="flip-back absolute inset-0 bg-white rounded-3xl border-4 border-pink-300 backface-hidden rotate-y-180 overflow-hidden shadow-2xl flex flex-col justify-end items-center pb-8">
+                    <img src="diyu.jpg" alt="Diyu" class="absolute inset-0 w-full h-full object-cover z-0">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none z-10"></div>
+                    <button onclick="showerLove(event)" class="relative z-20 w-[85%] max-w-[240px] bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 text-white py-3 px-2 rounded-full font-bold text-sm shadow-[0_0_25px_rgba(244,63,94,0.9)] border-2 border-white animate-pulse pointer-events-auto hover:scale-105 transition-transform duration-300 text-center">
+                        ✨ Shower me with love ✨
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        <button onclick="nextSection('section-psychology')" class="mt-12 bg-rose-400 text-white px-8 py-3 rounded-full shadow-lg z-10 hover:bg-rose-500 transition">Next Step →</button>
+    </div>
+
+    <div id="section-psychology" class="section hidden min-h-screen bg-pink-50 relative overflow-hidden py-10 flex flex-col items-center justify-start">
+        
+        <div class="absolute inset-0 opacity-40 pointer-events-none" style="background-image: linear-gradient(#fbcfe8 1px, transparent 1px), linear-gradient(90deg, #fbcfe8 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="absolute top-10 left-6 text-5xl animate-bounce" style="animation-duration: 3s;">🧠</div>
+        <div class="absolute top-40 right-4 text-4xl animate-pulse">🩺</div>
+        <div class="absolute bottom-20 left-4 text-5xl" style="animation: float-stamp 4s infinite;">💊</div>
+        <div class="absolute bottom-40 right-8 text-4xl opacity-70">💖</div>
+
+        <div class="z-10 bg-white p-3 rounded-full shadow-md mb-2 mt-4 border border-pink-200">
+            <span class="text-3xl">👩‍⚕️</span>
+        </div>
+
+        <h1 class="text-4xl text-rose-600 mb-1 fancy-font z-10 drop-shadow-sm text-center">Mrs. Diyu, Psychologist</h1>
+        <p class="text-rose-400 text-[10px] font-bold z-10 mb-6 text-center px-4 tracking-widest uppercase bg-white/50 backdrop-blur-sm py-1 rounded-full border border-pink-200">Case Study: My Brain on Valentine's Week 📋</p>
+
+        <div class="flex flex-col gap-4 w-full max-w-sm px-4 z-10 pb-8 h-[60vh] overflow-y-auto no-scrollbar">
+            
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Rose Day" data-icon="🌹" data-text="<strong class='text-rose-500'>The Scent of Obsession:</strong> Smelling roses lowers stress hormones. But let's be real, you smelling nice is the only aromatherapy my brain actually needs. Love you dhingli! 💕" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">🌹</span><h3 class="font-bold text-gray-700 text-lg">Rose Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Propose Day" data-icon="💍" data-text="<strong class='text-rose-500'>The Vulnerability Spike:</strong> Brain scans show proposing causes a massive spike in emotional centers. Basically, my brain short-circuits and I become a total simp for you. 🫠💍" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">💍</span><h3 class="font-bold text-gray-700 text-lg">Propose Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Chocolate Day" data-icon="🍫" data-text="<strong class='text-rose-500'>Phenylethylamine Release:</strong> Chocolate contains the exact same 'love chemical' my brain naturally releases when I see you smile. But you're still my favorite snack. 🍫😘" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">🍫</span><h3 class="font-bold text-gray-700 text-lg">Chocolate Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Teddy Day" data-icon="🧸" data-text="<strong class='text-rose-500'>Transitional Object Therapy:</strong> Hugging a teddy releases comforting oxytocin when you miss me... and it gives you something to punch when I annoy you. 😂🧸" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">🧸</span><h3 class="font-bold text-gray-700 text-lg">Teddy Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Promise Day" data-icon="🤝" data-text="<strong class='text-rose-500'>Anxiety Reduction:</strong> Promises create a 'secure attachment style' in the brain. Translation: You are legally stuck with me forever. No refunds or take-backs! 🔐❤️" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">🤝</span><h3 class="font-bold text-gray-700 text-lg">Promise Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Hug Day" data-icon="🫂" data-text="<strong class='text-rose-500'>The 20-Second Hack:</strong> A 20-second hug literally drops blood pressure. Basically, you are my personalized, aesthetic stress-relief medication. 🩺🫂" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">🫂</span><h3 class="font-bold text-gray-700 text-lg">Hug Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Kiss Day" data-icon="💋" data-text="<strong class='text-rose-500'>Dopamine Overload:</strong> Kissing acts as a natural painkiller. So if I ever say my head hurts, Dr. Diyu, you know the exact medical treatment required! 🩺💋" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">💋</span><h3 class="font-bold text-gray-700 text-lg">Kiss Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-1 transition transform" 
+                 data-title="Valentine's Day" data-icon="💖" data-text="<strong class='text-rose-500'>The Halo Effect:</strong> My brain is literally wired to think you are an absolute angel. Even when you ulta lataka ke marti h mujhe 🙂😂 My dhinglu 🥹❤️" 
+                 onclick="openFactPopup(this)">
+                <div class="flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-3"><span class="text-3xl">💖</span><h3 class="font-bold text-gray-700 text-lg">Valentine's Day</h3></div>
+                    <span class="text-pink-500 text-xs font-bold bg-pink-100 px-3 py-1 rounded-full shadow-sm">Read Note</span>
+                </div>
+            </div>
+
+        </div>
+
+        <button onclick="nextSection('section-openwhen')" class="mt-4 bg-gray-800 text-white px-10 py-3 rounded-full shadow-lg z-10 hover:bg-gray-700 transition font-bold tracking-widest uppercase text-xs hover:scale-105 transform">Continue →</button>
+    </div>
+
+    <div id="section-openwhen" class="section hidden min-h-screen flex flex-col items-center justify-start bg-pink-50 relative overflow-hidden py-12">
+        <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: radial-gradient(#f472b6 2px, transparent 2px); background-size: 30px 30px;"></div>
+        <div class="z-10 w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-md mb-2 mt-4 text-rose-500 text-2xl border border-pink-100 animate-bounce" style="animation-duration: 2.5s;">💌</div>
+        <h1 class="text-5xl text-gray-800 mb-1 fancy-font z-10 drop-shadow-sm">Open When...</h1>
+        <p class="text-gray-500 text-sm font-medium z-10 mb-8 text-center px-4">Little reminders of my love for every mood</p>
+
+        <div class="flex flex-col gap-8 w-full max-w-sm px-4 z-10 pb-8">
+            <div class="relative w-full cursor-pointer group" onclick="toggleMessage(this)">
+                <div class="absolute inset-0 rounded-xl shadow-lg transform group-hover:-translate-y-2 group-hover:rotate-1 transition-all duration-300 airmail-border"></div>
+                <div class="relative m-[5px] bg-[#fffdfa] rounded-lg p-5 h-full flex flex-col items-center shadow-inner overflow-hidden">
+                    <div class="absolute top-4 left-4 text-teal-600/60 font-semibold text-xs tracking-wide">To: My Love</div>
+                    <div class="absolute top-3 right-3 flex items-center gap-1">
+                        <div class="w-12 h-12 rounded-full border-[1.5px] border-gray-300 flex items-center justify-center text-center opacity-50 transform -rotate-12"><p class="text-[5px] text-gray-500 font-bold leading-[1.1] tracking-widest">FEB 14<br>EXPRESS<br>DELIVERY</p></div>
+                        <div class="w-8 h-10 bg-pink-100 border-[1.5px] border-white shadow-sm flex flex-col items-center justify-center animate-float-stamp"><span class="text-rose-400 text-sm">♡</span><span class="text-[5px] text-rose-400 font-bold tracking-widest mt-0.5">LOVE</span></div>
+                    </div>
+                    <h3 class="text-4xl text-gray-800 mt-12 mb-4 fancy-font transform group-hover:scale-105 transition-transform">You Miss Me</h3>
+                    <button class="border-2 border-gray-800 text-gray-800 px-6 py-2 font-bold text-[10px] tracking-widest uppercase hover:bg-gray-800 hover:text-white transition duration-300 rounded-md">OPEN WHEN</button>
+                    <div class="hidden-message hidden mt-5 pt-4 w-full">
+                        <div class="bg-[#fff6f8] p-5 rounded-md text-center flex flex-col items-center border border-pink-200 shadow-sm relative">
+                            <div class="absolute top-1 left-2 text-rose-300/40 text-4xl rotate-[-10deg]">"</div>
+                            <p class="handwritten text-gray-700 font-medium text-lg leading-relaxed relative z-10 px-2">Even though there are miles between us, I'm always right there in your heart. Close your eyes, take a deep breath, and imagine my arms wrapped tightly around you. I miss you more than words can say. Love you dhingli! 🐻💕</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative w-full cursor-pointer group" onclick="toggleMessage(this)">
+                <div class="absolute inset-0 rounded-xl shadow-lg transform group-hover:-translate-y-2 group-hover:-rotate-1 transition-all duration-300 airmail-border"></div>
+                <div class="relative m-[5px] bg-[#fffdfa] rounded-lg p-5 h-full flex flex-col items-center shadow-inner overflow-hidden">
+                    <div class="absolute top-4 left-4 text-teal-600/60 font-semibold text-xs tracking-wide">To: My Love</div>
+                    <div class="absolute top-3 right-3 flex items-center gap-1">
+                        <div class="w-12 h-12 rounded-full border-[1.5px] border-gray-300 flex items-center justify-center text-center opacity-50 transform -rotate-12"><p class="text-[5px] text-gray-500 font-bold leading-[1.1] tracking-widest">FEB 14<br>EXPRESS<br>DELIVERY</p></div>
+                        <div class="w-8 h-10 bg-pink-100 border-[1.5px] border-white shadow-sm flex flex-col items-center justify-center animate-float-stamp" style="animation-delay: 1s;"><span class="text-rose-400 text-sm">♡</span><span class="text-[5px] text-rose-400 font-bold tracking-widest mt-0.5">LOVE</span></div>
+                    </div>
+                    <h3 class="text-4xl text-gray-800 mt-12 mb-4 fancy-font transform group-hover:scale-105 transition-transform">You're Sad</h3>
+                    <button class="border-2 border-gray-800 text-gray-800 px-6 py-2 font-bold text-[10px] tracking-widest uppercase hover:bg-gray-800 hover:text-white transition duration-300 rounded-md">OPEN WHEN</button>
+                    <div class="hidden-message hidden mt-5 pt-4 w-full">
+                        <div class="bg-[#fff6f8] p-5 rounded-md text-center flex flex-col items-center border border-pink-200 shadow-sm relative">
+                            <div class="absolute top-1 left-2 text-rose-300/40 text-4xl rotate-[-10deg]">"</div>
+                            <p class="handwritten text-gray-700 font-medium text-lg leading-relaxed relative z-10 px-2">Hey... take a deep breath. It breaks my heart to know you're sad. Remember that you are the strongest, most beautiful girl, and this feeling will pass. I'm always here to listen, to make you laugh, and to hold you. Smile for me, please? Love you dhingli! 🥺💖</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button onclick="nextSection('section-future')" class="mt-4 bg-gray-800 text-white px-10 py-3 rounded-full shadow-lg z-10 hover:bg-gray-700 transition font-bold tracking-widest uppercase text-xs hover:scale-105 transform">Continue →</button>
+    </div>
+
+    <div id="section-future" class="section hidden min-h-screen bg-pink-50 relative overflow-hidden py-12 flex flex-col items-center justify-start">
+        <div class="absolute top-10 left-6 text-4xl opacity-30 animate-pulse">☁️</div>
+        <div class="absolute top-1/4 right-8 text-3xl opacity-20">✨</div>
+        <div class="absolute bottom-20 right-10 text-5xl opacity-30 animate-bounce" style="animation-duration: 4s;">✨</div>
+
+        <h1 class="text-5xl text-rose-500 mb-2 fancy-font z-10 drop-shadow-sm text-center mt-4">Our Future Plans</h1>
+        <p class="text-rose-400 text-xs font-bold z-10 mb-8 text-center px-4 tracking-widest uppercase opacity-80">(Tap a polaroid to reveal a secret... ✨)</p>
+
+        <div class="flex flex-col gap-10 w-full max-w-sm px-6 z-10 pb-8">
+            <div class="perspective-1000 w-full cursor-pointer relative z-10 transition-all duration-500" style="transform: rotate(-3deg);" data-rot="-3deg" onclick="flipPolaroid(this, 'rgba(251, 146, 60, 0.6)')">
+                <div class="flip-inner relative w-full transform-style-3d transition-transform duration-700 h-[280px]">
+                    <div class="flip-front absolute inset-0 bg-white p-4 pb-8 rounded-sm shadow-[0_10px_20px_rgba(0,0,0,0.08)] backface-hidden flex flex-col">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-rose-200/60 backdrop-blur-sm rotate-[2deg] shadow-sm z-20"></div>
+                        <div class="w-full h-40 bg-pink-50 flex items-center justify-center rounded-sm mb-4 border border-pink-100"><span class="text-7xl drop-shadow-md">👨‍🍳👩‍🍳</span></div>
+                        <p class="handwritten text-gray-700 text-center text-xl font-bold px-2 mt-2">Cooking together 🍝❤️</p>
+                    </div>
+                    <div class="flip-back absolute inset-0 bg-[#fffdf0] p-6 rounded-sm backface-hidden rotate-y-180 flex flex-col items-center justify-center border-4 border-orange-200 transition-shadow duration-500">
+                        <span class="text-4xl mb-4">🍕</span>
+                        <p class="handwritten text-gray-700 text-center text-xl leading-relaxed font-bold">"I promise to let you win every flour fight in the kitchen... maybe." 💕</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perspective-1000 w-full cursor-pointer relative z-10 transition-all duration-500" style="transform: rotate(3deg);" data-rot="3deg" onclick="flipPolaroid(this, 'rgba(217, 119, 6, 0.6)')">
+                <div class="flip-inner relative w-full transform-style-3d transition-transform duration-700 h-[280px]">
+                    <div class="flip-front absolute inset-0 bg-white p-4 pb-8 rounded-sm shadow-[0_10px_20px_rgba(0,0,0,0.08)] backface-hidden flex flex-col">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-blue-200/60 backdrop-blur-sm rotate-[-4deg] shadow-sm z-20"></div>
+                        <div class="w-full h-40 bg-orange-50 flex items-center justify-center rounded-sm mb-4 border border-orange-100"><span class="text-7xl drop-shadow-md">☕🍰</span></div>
+                        <p class="handwritten text-gray-700 text-center text-xl font-bold px-2 mt-2">Our dream cafe ✨</p>
+                    </div>
+                    <div class="flip-back absolute inset-0 bg-[#fffdf0] p-6 rounded-sm backface-hidden rotate-y-180 flex flex-col items-center justify-center border-4 border-yellow-600 transition-shadow duration-500">
+                        <span class="text-4xl mb-4">🥐</span>
+                        <p class="handwritten text-gray-700 text-center text-[18px] leading-relaxed font-bold">"I can already see you bossing me around. I'll make the coffee, you eat the cakes." 🤎</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perspective-1000 w-full cursor-pointer relative z-10 transition-all duration-500" style="transform: rotate(-2deg);" data-rot="-2deg" onclick="flipPolaroid(this, 'rgba(244, 63, 94, 0.6)')">
+                <div class="flip-inner relative w-full transform-style-3d transition-transform duration-700 h-[280px]">
+                    <div class="flip-front absolute inset-0 bg-white p-4 pb-8 rounded-sm shadow-[0_10px_20px_rgba(0,0,0,0.08)] backface-hidden flex flex-col">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-purple-200/60 backdrop-blur-sm rotate-[1deg] shadow-sm z-20"></div>
+                        <div class="w-full h-40 bg-rose-50 flex items-center justify-center rounded-sm mb-4 border border-rose-100"><span class="text-7xl drop-shadow-md animate-pulse">👼🧸</span></div>
+                        <p class="handwritten text-rose-500 text-center text-2xl font-bold px-2 mt-2">Nyonika... 🥺❤️</p>
+                    </div>
+                    <div class="flip-back absolute inset-0 bg-[#fffdf0] p-6 rounded-sm backface-hidden rotate-y-180 flex flex-col items-center justify-center border-4 border-pink-300 transition-shadow duration-500">
+                        <span class="text-4xl mb-4">🍼</span>
+                        <p class="handwritten text-rose-500 text-center text-[18px] leading-relaxed font-bold">"She's going to have your beautiful eyes and your adorable smile. Our perfect little world." 🎀</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="nextSection('section-proposal')" class="mt-4 mb-8 bg-rose-400 text-white px-10 py-3 rounded-full font-bold shadow-xl hover:scale-105 transition tracking-widest uppercase text-xs z-10 border-2 border-white/50">One Last Question...</button>
+    </div>
+
+    <div id="section-proposal" class="section hidden min-h-screen bg-pink-50 flex flex-col items-center justify-center z-10">
+        <img src="https://cdn-icons-png.flaticon.com/512/4333/4333609.png" alt="Cute Teddy Bear" class="w-48 mb-8 drop-shadow-2xl animate-bounce" style="animation-duration: 3s;">
+        <h1 class="text-3xl text-rose-500 mb-8 font-bold text-center px-4 fancy-font">Will you be my Valentine? 🌹</h1>
+        <div class="flex gap-6 relative">
+            <button onclick="sayYes()" class="bg-rose-500 text-white px-10 py-3 rounded-full font-bold shadow-lg z-10 hover:scale-110 transition">YES! 💖</button>
+            <button id="no-btn" class="bg-gray-300 text-gray-700 px-10 py-3 rounded-full font-bold shadow-lg">No 😢</button>
+        </div>
+    </div>
+
+    <div id="section-surprise" class="section hidden min-h-screen bg-black text-white flex flex-col items-center justify-center">
+        <h1 class="text-5xl text-pink-500 mb-8 animate-pulse fancy-font tracking-wider">I Love You! ❤️</h1>
+        <p class="text-gray-300 font-bold mb-4 animate-bounce z-50 pointer-events-none">✨ Scratch the card! ✨</p>
+        
+        <div id="scratch-wrapper">
+            <img id="final-img" src="surprise.jpg" alt="Our Picture" class="w-full h-full object-cover">
+            <canvas id="scratch-pad"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- 0. LOADING SCREEN LOGIC ---
+        window.addEventListener('load', () => {
+            // Typing sequence
+            setTimeout(() => document.getElementById('loading-text-1').classList.remove('opacity-0'), 500);
+            setTimeout(() => document.getElementById('loading-text-2').classList.remove('opacity-0'), 1500);
+            setTimeout(() => document.getElementById('loading-text-3').classList.remove('opacity-0'), 2500);
+            
+            // Progress Bar animation
+            setTimeout(() => { document.getElementById('loading-bar').style.width = '100%'; }, 500);
+
+            // Fade out the whole screen
+            setTimeout(() => {
+                const loader = document.getElementById('loading-screen');
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.style.display = 'none', 1000);
+            }, 3800);
+        });
+
+        // --- 1. KEYBOARD MINI BURST ---
+        function keyBurst(e) {
+            const symbols = ['🌸', '🌺', '🌻', '✨', '💖'];
+            const rect = e.target.getBoundingClientRect();
+            let x, y;
+            if (e.touches && e.touches.length > 0) {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else {
+                x = rect.left + rect.width / 2;
+                y = rect.top + rect.height / 2;
+            }
+            
+            for(let i=0; i<8; i++) {
+                const particle = document.createElement('div');
+                particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.position = 'fixed';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.fontSize = (Math.random() * 15 + 10) + 'px';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '100000';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 50 + 20;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 30; 
+                
+                particle.animate([
+                    { transform: `translate(0,0) scale(1)`, opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+                ], { duration: 600 + Math.random()*200, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' });
+                
+                document.body.appendChild(particle);
+            }
+        }
+
+        // --- 2. CONTINUOUS FALLING ROSE PETALS ---
+        function createPetal() {
+            const activeSection = document.querySelector('.active-section');
+            if (activeSection && (activeSection.id === 'section-dashboard' || activeSection.id === 'section-surprise')) {
+                setTimeout(createPetal, 1000);
+                return;
+            }
+
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.width = (Math.random() * 10 + 10) + 'px';
+            petal.style.height = (Math.random() * 10 + 15) + 'px';
+            petal.style.animationDuration = (Math.random() * 3 + 5) + 's, ' + (Math.random() * 2 + 2) + 's';
+            
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 8000);
+            setTimeout(createPetal, 400); 
+        }
+        createPetal(); 
+
+        // --- 3. HEART CURSOR LOGIC (MOBILE + DESKTOP) ---
+        function spawnHeartCursor(x, y) {
+            const heart = document.createElement("span");
+            heart.classList.add("heart-trail");
+            heart.innerHTML = "❤️";
+            heart.style.left = (x - 15) + "px";
+            heart.style.top = (y - 15) + "px";
+            heart.style.fontSize = (Math.random() * 15 + 15) + "px";
+            heart.style.transform = `rotate(${Math.random() * 360}deg)`;
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 1200);
+        }
+        document.addEventListener("mousemove", (e) => spawnHeartCursor(e.clientX, e.clientY));
+        document.addEventListener("touchmove", (e) => {
+            if(e.touches.length > 0) {
+                spawnHeartCursor(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, {passive: true});
+
+        // --- 4. ENVELOPE LOGIC WITH MAGIC SOUND ---
+        function openEnvelope() {
+            const magicSound = document.getElementById("magic-sound");
+            magicSound.volume = 0.6;
+            let playPromise = magicSound.play();
+            if (playPromise !== undefined) { playPromise.catch(error => { console.log(error); }); }
+
+            const envelope = document.getElementById('envelope-closed');
+            const letter = document.getElementById('letter-content');
+            
+            envelope.style.transform = "scale(0) rotate(360deg)";
+            setTimeout(() => {
+                envelope.style.display = "none";
+                letter.classList.remove("hidden");
+                setTimeout(() => { letter.classList.remove("scale-0"); }, 50);
+            }, 500);
+        }
+
+        // --- 5. SHOWER LOVE EFFECT ---
+        function showerLove(event) {
+            if(event) event.stopPropagation(); 
+            const symbols = ['💖', '✨', '💘', '🌸', '🤍', '💌'];
+            for(let i = 0; i < 70; i++) {
+                setTimeout(() => {
+                    const h = document.createElement('div');
+                    h.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                    h.style.position = 'fixed';
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.top = '-50px'; 
+                    h.style.fontSize = (Math.random() * 25 + 15) + 'px';
+                    h.style.zIndex = '100000'; 
+                    h.style.pointerEvents = 'none';
+                    h.style.animation = `fallingHearts ${Math.random() * 2 + 2}s linear forwards`;
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 4000);
+                }, i * 30); 
+            }
+        }
+
+        // --- 6. PASSCODE LOGIC ---
+        let passcode = "";
+        const correctCode = "2510"; // The Date
+
+        function addDigit(d) {
+            if(passcode.length < 4) {
+                passcode += d;
+                document.getElementById("passcode-display").innerText = "•".repeat(passcode.length);
+            }
+        }
+        function clearDigits() {
+            passcode = "";
+            document.getElementById("passcode-display").innerText = "";
+        }
+        function checkPasscode() {
+            if(passcode === correctCode) {
+                nextSection('section-dashboard'); 
+                startTimer();
+            } else {
+                const alertBox = document.getElementById("custom-alert");
+                const overlay = document.getElementById("overlay");
+                alertBox.style.display = "block";
+                overlay.style.display = "block";
+                alertBox.classList.add("shake-animation");
+                setTimeout(() => alertBox.classList.remove("shake-animation"), 500);
+                passcode = "";
+                document.getElementById("passcode-display").innerText = "";
+            }
+        }
+        function closeAlert() {
+            document.getElementById("custom-alert").style.display = "none";
+            document.getElementById("overlay").style.display = "none";
+        }
+
+        // --- 7. TIMER LOGIC ---
+        function startTimer() {
+            const start = new Date("2022-06-03T00:00:00");
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - start;
+                document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById("minutes").innerText = Math.floor((diff / 1000 / 60) % 60);
+                document.getElementById("seconds").innerText = Math.floor((diff / 1000) % 60);
+            }, 1000);
+        }
+
+        // --- 8. NAVIGATION (PAGE TURN SOUND) ---
+        function nextSection(id) {
+            const flipSnd = document.getElementById("flip-sound");
+            if(flipSnd) {
+                flipSnd.currentTime = 0; 
+                flipSnd.volume = 0.5; 
+                flipSnd.play().catch(e => console.log(e));
+            }
+
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+            
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            target.classList.add('active-section');
+            window.scrollTo(0,0);
+
+            if (id === 'section-dashboard' || id === 'section-surprise') {
+                document.body.style.backgroundColor = "black"; 
+            } else {
+                document.body.style.backgroundColor = "#ffe4e6"; 
+            }
+
+            if (id === 'section-surprise') {
+                setTimeout(initScratchCard, 100);
+            }
+        }
+
+        // --- 9. PSYCHOLOGY POPUP LOGIC ---
+        function openFactPopup(el) {
+            const popSound = document.getElementById("pop-sound");
+            if(popSound) { 
+                popSound.currentTime = 0; 
+                popSound.volume = 1.0; 
+                popSound.play().catch(e=>console.log(e)); 
+            }
+
+            document.getElementById("fact-title").innerText = el.getAttribute("data-title");
+            document.getElementById("fact-icon").innerText = el.getAttribute("data-icon");
+            document.getElementById("fact-text").innerHTML = el.getAttribute("data-text");
+
+            const overlay = document.getElementById("fact-popup-overlay");
+            const card = document.getElementById("fact-popup-card");
+
+            overlay.classList.remove("hidden");
+            setTimeout(() => {
+                overlay.classList.remove("opacity-0");
+                card.classList.remove("scale-75");
+                card.classList.add("scale-100");
+            }, 10);
+        }
+
+        function closeFactPopup() {
+            const popSound = document.getElementById("pop-sound");
+            if(popSound) { 
+                popSound.currentTime = 0; 
+                popSound.volume = 0.5; 
+                popSound.play().catch(e=>console.log(e)); 
+            }
+
+            const overlay = document.getElementById("fact-popup-overlay");
+            const card = document.getElementById("fact-popup-card");
+
+            overlay.classList.add("opacity-0");
+            card.classList.remove("scale-100");
+            card.classList.add("scale-75");
+
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+            }, 300);
+        }
+
+        // --- 10. TOGGLE "OPEN WHEN" MESSAGES ---
+        function toggleMessage(el) { 
+            const msg = el.querySelector('.hidden-message');
+            const btn = el.querySelector('button');
+            
+            if(msg.classList.contains('hidden')) {
+                const magicSound = document.getElementById("magic-sound");
+                magicSound.currentTime = 0; magicSound.volume = 0.3; 
+                magicSound.play().catch(e => console.log(e));
+                
+                msg.classList.remove('hidden');
+                msg.classList.add('reveal-message');
+                btn.innerText = "OPENED ♡";
+                btn.classList.add("bg-rose-500", "text-white", "border-rose-500");
+                btn.classList.remove("border-gray-800", "text-gray-800");
+            } else {
+                msg.classList.add('hidden');
+                msg.classList.remove('reveal-message');
+                btn.innerText = "OPEN WHEN";
+                btn.classList.add("border-gray-800", "text-gray-800");
+                btn.classList.remove("bg-rose-500", "text-white", "border-rose-500");
+            }
+        }
+
+        // --- 11. FLIP & GLOW (FOR ALL 3D CARDS) ---
+        function flipCard(el) {
+            const inner = el.querySelector('.flip-inner');
+            inner.classList.toggle('is-flipped');
+            const flipSnd = document.getElementById("flip-sound");
+            if(flipSnd) { flipSnd.currentTime = 0; flipSnd.volume = 1.0; flipSnd.play().catch(e=>console.log(e)); }
+        }
+
+        function flipPolaroid(el, glowColor) {
+            const inner = el.querySelector('.flip-inner');
+            const backFace = inner.querySelector('.flip-back');
+            const isFlipped = inner.classList.toggle('is-flipped');
+            
+            if (isFlipped) {
+                el.style.transform = 'rotate(0deg) scale(1.08)';
+                el.style.zIndex = "50";
+                backFace.style.boxShadow = `0 0 35px ${glowColor}`;
+            } else {
+                el.style.transform = `rotate(${el.getAttribute('data-rot')}) scale(1)`;
+                backFace.style.boxShadow = 'none';
+                setTimeout(() => { if(!inner.classList.contains('is-flipped')) el.style.zIndex = "10"; }, 300);
+            }
+            
+            const flipSnd = document.getElementById("flip-sound");
+            if(flipSnd) { flipSnd.currentTime = 0; flipSnd.volume = 1.0; flipSnd.play().catch(e=>console.log(e)); }
+        }
+
+        // --- 12. YES BUTTON PROPOSAL ---
+        function sayYes() {
+            const yaySound = document.getElementById("yay-sound");
+            if (yaySound) {
+                yaySound.currentTime = 0;
+                yaySound.volume = 0.8;
+                yaySound.play().catch(e => console.log(e));
+            }
+
+            showerLove({ stopPropagation: () => {} });
+
+            setTimeout(() => {
+                nextSection('section-surprise');
+            }, 1000);
+        }
+
+        const noBtn = document.getElementById("no-btn");
+        noBtn.addEventListener("mouseover", () => {
+            noBtn.style.position = "absolute";
+            noBtn.style.left = Math.random() * (window.innerWidth - 100) + "px";
+            noBtn.style.top = Math.random() * (window.innerHeight - 100) + "px";
+        });
+
+        // --- 13. SCRATCH CARD LOGIC ---
+        let isDrawing = false;
+        const canvas = document.getElementById('scratch-pad');
+        const ctx = canvas.getContext('2d');
+        
+        function initScratchCard() {
+            canvas.width = 288;
+            canvas.height = 288;
+            
+            ctx.fillStyle = '#fbcfe8'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.font = "bold 24px 'Nunito'";
+            ctx.fillStyle = "#e11d48";
+            ctx.textAlign = "center";
+            ctx.fillText("Scratch Me ✨", canvas.width / 2, canvas.height / 2);
+        }
+
+        canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+        canvas.addEventListener('mousemove', (e) => { if(isDrawing) scratch(e); });
+        canvas.addEventListener('mouseup', () => { isDrawing = false; checkReveal(); });
+        canvas.addEventListener('mouseleave', () => { isDrawing = false; });
+
+        canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e.touches[0]); });
+        canvas.addEventListener('touchmove', (e) => { 
+            if(isDrawing) { scratch(e.touches[0]); e.preventDefault(); } 
+        }, {passive: false});
+        canvas.addEventListener('touchend', () => { isDrawing = false; checkReveal(); });
+
+        function scratch(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            if(e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const x = (clientX - rect.left) * scaleX;
+            const y = (clientY - rect.top) * scaleY;
+            
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 35, 0, Math.PI * 2); 
+            ctx.fill();
+        }
+
+        function checkReveal() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let transparentPixels = 0;
+            
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] === 0) transparentPixels++;
+            }
+            
+            const totalPixels = canvas.width * canvas.height;
+            const percent = (transparentPixels / totalPixels) * 100;
+            
+            if (percent > 40) { 
+                canvas.style.transition = 'opacity 1s ease-out';
+                canvas.style.opacity = '0';
+                
+                setTimeout(() => {
+                    canvas.style.display = 'none';
+                    document.getElementById("yay-sound").play();
+                    showerLove({ stopPropagation: () => {} });
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
